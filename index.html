@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emotional Types Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Alexandria:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EEF0EC;
+  --surface: #FFFFFF;
+  --ink: #1E2730;
+  --muted: #56616B;
+  --line: #D3D8D1;
+  --accent: #24435E;
+  --on-accent: #FFFFFF;
+  --expressive: #C2366A;
+  --analytical: #2E5FA6;
+  --steady: #3B7A57;
+  --empathetic: #B97C0B;
+  --zone: #E3E7E1;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151B21; --surface: #1D252D; --ink: #E7EBEE; --muted: #9DA8B2; --line: #34414C;
+    --accent: #9CBFE2; --on-accent: #0F1923;
+    --expressive: #E9739D; --analytical: #7FA6E6; --steady: #74B98F; --empathetic: #E3B04F;
+    --zone: #26303A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151B21; --surface: #1D252D; --ink: #E7EBEE; --muted: #9DA8B2; --line: #34414C;
+  --accent: #9CBFE2; --on-accent: #0F1923;
+  --expressive: #E9739D; --analytical: #7FA6E6; --steady: #74B98F; --empathetic: #E3B04F;
+  --zone: #26303A; color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 640px; margin: 0 auto; padding: 40px 22px 56px; }
+h1, h2, h3, .display { font-family: "Alexandria", "IBM Plex Sans", "Segoe UI", sans-serif; font-weight: 600; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.sr-focus:focus { outline: none; }
+
+/* Intro */
+.intro h1 { font-size: clamp(2.3rem, 9vw, 3.5rem); line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 20px; letter-spacing: 0; }
+.intro p { margin: 0 0 14px; max-width: 34em; }
+.intro .lead { font-size: 1.2rem; }
+.field { margin: 32px 0 28px; }
+.field label { display: block; font-weight: 500; margin-bottom: 8px; }
+.field input {
+  width: 100%; max-width: 360px; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+  padding: 10px 14px;
+}
+.field input:focus-visible { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.field small { display: block; color: var(--muted); font-size: .9rem; margin-top: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--ink); color: var(--bg); border: 0; border-radius: 12px;
+  padding: 13px 28px;
+}
+.btn:hover { opacity: .9; }
+.btn-quiet {
+  font: inherit; cursor: pointer; background: none; color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 20px;
+}
+.btn-quiet:hover { border-color: var(--ink); }
+.btn-quiet:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+.note { color: var(--muted); font-size: .92rem; margin-top: 28px; }
+.resume { color: var(--muted); margin: 0 0 16px; }
+
+/* Quiz */
+.progress { display: flex; justify-content: space-between; align-items: baseline; font-size: .95rem; color: var(--muted); margin-bottom: 10px; }
+.track { height: 6px; background: var(--zone); border-radius: 3px; overflow: hidden; margin-bottom: 44px; }
+.track > span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s ease; }
+.statement {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-weight: 500; font-size: clamp(1.35rem, 4.8vw, 1.75rem); line-height: 1.45;
+  margin: 0 0 14px; min-height: calc(3 * 1.45em);
+}
+.statement.swap { animation: swap .28s ease; }
+@keyframes swap { from { opacity: 0; } to { opacity: 1; } }
+.ask { color: var(--muted); margin: 0 0 18px; font-size: .98rem; }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.opt {
+  font: inherit; cursor: pointer; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 16px 6px 14px; min-height: 104px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.opt:hover { border-color: var(--accent); }
+.opt .num { font-family: "Alexandria", "Segoe UI", sans-serif; font-size: 1.7rem; line-height: 1; font-weight: 600; }
+.opt .lbl { font-size: .86rem; line-height: 1.4; color: var(--muted); text-align: center; }
+.opt[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.opt[aria-checked="true"] .lbl { color: var(--on-accent); }
+.quiz-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 18px; }
+@media (hover: none) { .hint { display: none; } }
+
+/* Result */
+.result-head { margin-bottom: 8px; }
+.result-head h1 { font-size: 1.15rem; font-weight: 500; margin: 0 0 4px; color: var(--muted); font-family: "IBM Plex Sans", "Segoe UI", sans-serif; }
+.type-name { font-family: "Alexandria", "Segoe UI", sans-serif; font-weight: 700; font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1.05; margin: 0; letter-spacing: -0.015em; }
+.tie-note { color: var(--muted); margin: 6px 0 0; }
+.profile { border-inline-start: 4px solid var(--c); padding-inline-start: 18px; margin: 28px 0 0; }
+.profile h2 { font-size: 1.5rem; margin: 0 0 6px; color: var(--c); }
+.profile > p { margin: 0 0 16px; }
+.profile h3 { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-weight: 600; font-size: 1rem; margin: 18px 0 4px; }
+.profile ul { margin: 0; padding-inline-start: 1.2em; }
+.profile li { margin-bottom: 4px; }
+.profile .grow { margin: 0; }
+.section-title { font-size: 1.45rem; margin: 52px 0 6px; }
+.section-sub { color: var(--muted); margin: 0 0 22px; font-size: .95rem; }
+.bars { display: grid; gap: 22px; }
+.bar-row .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.bar-row .name { font-weight: 600; font-size: 1.08rem; }
+.bar-row .score { font-family: "Alexandria", "Segoe UI", sans-serif; font-weight: 600; font-size: 1.15rem; white-space: nowrap; }
+.bar-row .score small { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; font-weight: 400; color: var(--muted); font-size: .85rem; }
+.bar {
+  position: relative; height: 14px; border-radius: 7px; margin: 6px 0 6px; overflow: hidden;
+  background: linear-gradient(to left, var(--zone) 0 25%, transparent 25% 25.4%, var(--zone) 25.4% 50%, transparent 50% 50.4%, var(--zone) 50.4% 75%, transparent 75% 75.4%, var(--zone) 75.4% 100%);
+}
+.bar > span { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--c); border-radius: 7px; width: 0; transition: width .7s cubic-bezier(.2,.7,.2,1); }
+.bar-row .band { color: var(--muted); font-size: .92rem; margin: 0; }
+.bar-row .band b { color: var(--ink); font-weight: 600; }
+.zones { display: grid; grid-template-columns: repeat(4, 1fr); font-size: .8rem; color: var(--muted); margin-top: 6px; text-align: center; line-height: 1.4; }
+.edu { margin: 48px 0 0; padding: 20px 22px; background: var(--surface); border-radius: 14px; border: 1px solid var(--line); }
+.edu h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.edu p { margin: 0; }
+.share textarea {
+  width: 100%; font: inherit; font-size: .95rem; color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; resize: none; line-height: 1.7;
+}
+.share .actions { margin-top: 12px; }
+.copied { color: var(--steady); font-weight: 500; }
+.retake { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+@media (max-width: 420px) {
+  .wrap { padding: 28px 16px 44px; }
+  .opt { padding: 14px 4px 12px; min-height: 98px; }
+  .opt .lbl { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section id="intro" class="intro" aria-labelledby="intro-title">
+    <h1 id="intro-title" tabindex="-1" class="sr-focus">Emotional Types Assessment</h1>
+    <p class="lead">This assessment helps you identify your dominant emotional type: how you express your feelings, how you manage them, and how you respond to the feelings of others.</p>
+    <p>You’ll read 20 statements and rate how much each one describes you. It takes about 4 minutes.</p>
+    <p>Go with your natural, first response rather than the answer you think is expected. There are no right or wrong answers.</p>
+    <div class="field">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="given-name" maxlength="60">
+      <small>Optional. It only appears in your results summary, if you choose to share it in the session.</small>
+    </div>
+    <p class="resume" id="resume-note" hidden></p>
+    <div class="actions">
+      <button class="btn" id="start">Start the assessment</button>
+      <button class="btn-quiet" id="start-over" hidden>Start over</button>
+    </div>
+    <p class="note">Your answers stay on this device only and aren’t sent anywhere.</p>
+  </section>
+
+  <section id="quiz" hidden aria-label="Assessment statements">
+    <div class="progress"><span id="prog-text"></span><span id="prog-left"></span></div>
+    <div class="track" aria-hidden="true"><span id="prog-bar"></span></div>
+    <p class="statement sr-focus" id="statement" tabindex="-1"></p>
+    <p class="ask">How much does this statement describe you?</p>
+    <div class="scale" role="radiogroup" aria-labelledby="statement">
+      <button class="opt" role="radio" aria-checked="false" data-v="1"><span class="num">1</span><span class="lbl">Strongly disagree</span></button>
+      <button class="opt" role="radio" aria-checked="false" data-v="2"><span class="num">2</span><span class="lbl">Disagree</span></button>
+      <button class="opt" role="radio" aria-checked="false" data-v="3"><span class="num">3</span><span class="lbl">Agree</span></button>
+      <button class="opt" role="radio" aria-checked="false" data-v="4"><span class="num">4</span><span class="lbl">Strongly agree</span></button>
+    </div>
+    <div class="quiz-nav">
+      <button class="btn-quiet" id="prev">Previous</button>
+      <button class="btn-quiet" id="next">Next</button>
+    </div>
+    <p class="hint">You can also press the keys 1 to 4 on your keyboard.</p>
+  </section>
+
+  <section id="result" hidden aria-labelledby="result-title">
+    <div class="result-head">
+      <h1 id="result-title" tabindex="-1" class="sr-focus"></h1>
+      <p class="type-name" id="type-name"></p>
+      <p class="tie-note" id="tie-note" hidden></p>
+    </div>
+    <div id="profiles"></div>
+
+    <h2 class="section-title">Your scores across the four types</h2>
+    <p class="section-sub">Each type scores between 5 and 20. Your highest total is your dominant emotional type.</p>
+    <div class="bars" id="bars"></div>
+    <div class="zones" aria-hidden="true"><span>Minimal<br>5</span><span>Low<br>6–10</span><span>Moderate<br>11–15</span><span>Strong<br>16–20</span></div>
+
+    <div class="edu">
+      <h2>A note on your results</h2>
+      <p>High scores indicate a natural preference for that emotional approach. Lower scores suggest that behavior is less instinctive for you. No emotional type is better or worse than another; the aim is to become more aware of your natural style so you can build your emotional intelligence and communicate more effectively.</p>
+    </div>
+
+    <div class="share">
+      <h2 class="section-title">Share your result in the session</h2>
+      <p class="section-sub">Copy the summary and paste it into the session chat when your trainer asks.</p>
+      <label for="summary" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Results summary</label>
+      <textarea id="summary" rows="3" readonly></textarea>
+      <div class="actions">
+        <button class="btn" id="copy">Copy summary</button>
+        <span class="copied" id="copied" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="retake">
+      <button class="btn-quiet" id="retake">Retake the assessment</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var ITEMS = [
+    { id: 1,  t: "E", text: "I openly show my emotions, even if it surprises others." },
+    { id: 2,  t: "E", text: "When I feel something strongly, I must express it right away." },
+    { id: 3,  t: "E", text: "People often describe me as full of energy or intense." },
+    { id: 4,  t: "E", text: "I make decisions based on how I feel in the moment." },
+    { id: 5,  t: "E", text: "My enthusiasm easily spreads to those around me." },
+    { id: 6,  t: "A", text: "I analyze my emotions to understand their cause before reacting." },
+    { id: 7,  t: "A", text: "I believe logic should guide emotions, not the other way around." },
+    { id: 8,  t: "A", text: "I stay calm even when others are emotional." },
+    { id: 9,  t: "A", text: "I prefer to discuss facts rather than feelings." },
+    { id: 10, t: "A", text: "I rarely act on impulse." },
+    { id: 11, t: "S", text: "I rarely show my emotions publicly." },
+    { id: 12, t: "S", text: "People rely on me to stay steady in stressful times." },
+    { id: 13, t: "S", text: "I take time to process things before responding." },
+    { id: 14, t: "S", text: "I prefer to keep personal feelings private." },
+    { id: 15, t: "S", text: "I focus on maintaining control more than expressing emotion." },
+    { id: 16, t: "M", text: "I easily sense when someone is uncomfortable or upset." },
+    { id: 17, t: "M", text: "I often absorb the emotions of those around me." },
+    { id: 18, t: "M", text: "I find it hard to ignore someone in emotional pain." },
+    { id: 19, t: "M", text: "People often come to me for emotional support." },
+    { id: 20, t: "M", text: "I adjust my tone or approach depending on how others feel." }
+  ];
+
+  var TYPE_ORDER = ["E", "A", "S", "M"];
+  var TYPES = {
+    E: {
+      name: "The Gusher", short: "Gusher", color: "var(--expressive)",
+      desc: "You express your emotions openly and spontaneously, and your energy and enthusiasm spread to the people around you. Others usually know how you feel without having to ask.",
+      strengths: ["Honesty and openness with others", "Bringing energy and enthusiasm to a team", "Building rapport and connection quickly"],
+      watch: ["Reacting or deciding in the heat of the moment", "Your intensity can overwhelm people who prefer calm or need time to process"],
+      grow: "In charged moments, pause before you respond and ask yourself: what do I want this response to achieve?"
+    },
+    A: {
+      name: "The Intellect", short: "Intellect", color: "var(--analytical)",
+      desc: "You approach your emotions with your mind first: you look for their cause and weigh them logically before you act. You stay calm and prefer facts over impressions.",
+      strengths: ["Balanced, well-considered decisions", "Composure under pressure", "Calming tense discussions"],
+      watch: ["You can come across as cold or distant to someone who needs empathy", "You may dismiss feelings that carry important information about a situation or person"],
+      grow: "Acknowledge other people’s feelings in words before moving on to facts and solutions, even if it’s just one sentence."
+    },
+    S: {
+      name: "The Rock", short: "Rock", color: "var(--steady)",
+      desc: "You keep your feelings to yourself and take time to process things before you respond. Others see you as a source of stability and composure in difficult times.",
+      strengths: ["Self-control and emotional restraint", "Steadiness and reliability in a crisis", "Thoughtful, unhurried responses"],
+      watch: ["Others may find it hard to know what you feel or what you need", "Holding emotions in for too long can build into internal pressure"],
+      grow: "Let people know when you need time to think so your silence isn’t misread, and share how you feel with someone you trust."
+    },
+    M: {
+      name: "The Empath", short: "Empath", color: "var(--empathetic)",
+      desc: "You pick up on other people’s emotions quickly, are affected by them, and adapt your approach to suit them. People come to you when they need someone who understands.",
+      strengths: ["Reading the room and unspoken signals", "Building trust and offering support", "Communicating with consideration for others"],
+      watch: ["You may carry other people’s emotions at the expense of your own energy", "Saying “no” or making decisions others won’t like can be hard for you"],
+      grow: "Set clear limits on your energy, and separate understanding someone’s feelings from taking responsibility for them."
+    }
+  };
+
+  var STORE = "emotional-types-en-v1";
+  var state = null;
+  var advanceTimer = null;
+  var byId = {};
+  ITEMS.forEach(function (i) { byId[i.id] = i; });
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (s && Array.isArray(s.order) && s.order.length === ITEMS.length && s.answers) return s;
+    } catch (e) {}
+    return null;
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+  // Shuffle so the four groups are mixed; avoid two statements of the same type in a row.
+  function shuffledOrder() {
+    var best = null;
+    for (var attempt = 0; attempt < 3000; attempt++) {
+      var a = ITEMS.map(function (i) { return i.id; });
+      for (var k = a.length - 1; k > 0; k--) {
+        var j = Math.floor(Math.random() * (k + 1));
+        var tmp = a[k]; a[k] = a[j]; a[j] = tmp;
+      }
+      var ok = true;
+      for (var n = 1; n < a.length; n++) { if (byId[a[n]].t === byId[a[n - 1]].t) { ok = false; break; } }
+      best = a;
+      if (ok) break;
+    }
+    return best;
+  }
+
+  function fresh(name) { return { name: name || "", order: shuffledOrder(), answers: {}, idx: 0, done: false }; }
+  function answeredCount() { return state ? Object.keys(state.answers).length : 0; }
+
+  function show(id) {
+    ["intro", "quiz", "result"].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+
+  /* Intro */
+  function showIntro() {
+    var n = answeredCount();
+    $("name").value = state ? state.name : "";
+    if (state && n > 0 && !state.done) {
+      $("resume-note").hidden = false;
+      $("resume-note").textContent = "You’ve answered " + n + " of 20 statements. You can pick up where you left off.";
+      $("start").textContent = "Continue the assessment";
+      $("start-over").hidden = false;
+    } else {
+      $("resume-note").hidden = true;
+      $("start").textContent = "Start the assessment";
+      $("start-over").hidden = true;
+    }
+    show("intro");
+  }
+
+  $("start").addEventListener("click", function () {
+    var name = $("name").value.trim();
+    if (state && answeredCount() > 0 && !state.done) {
+      state.name = name;
+      var first = state.order.findIndex(function (id) { return !state.answers[id]; });
+      state.idx = first === -1 ? state.order.length - 1 : first;
+    } else {
+      state = fresh(name);
+    }
+    save();
+    showQuiz(false);
+  });
+  $("start-over").addEventListener("click", function () {
+    state = fresh($("name").value.trim());
+    save();
+    showQuiz(false);
+  });
+
+  /* Quiz */
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+
+  function showQuiz(animate) {
+    show("quiz");
+    renderQuestion(animate);
+  }
+
+  function renderQuestion(animate) {
+    var total = state.order.length;
+    var id = state.order[state.idx];
+    var st = $("statement");
+    st.textContent = byId[id].text;
+    if (animate) { st.classList.remove("swap"); void st.offsetWidth; st.classList.add("swap"); }
+    $("prog-text").textContent = "Statement " + (state.idx + 1) + " of " + total;
+    var left = total - answeredCount();
+    $("prog-left").textContent = left === 0 ? "All answered" : left + " left";
+    $("prog-bar").style.width = (answeredCount() / total * 100) + "%";
+    renderOptions();
+    $("prev").disabled = false;
+    $("prev").textContent = state.idx === 0 ? "Back" : "Previous";
+    var isLast = state.idx === total - 1;
+    $("next").textContent = isLast ? "See my results" : "Next";
+    $("next").disabled = !state.answers[id] || (isLast && answeredCount() < total);
+    st.focus({ preventScroll: true });
+  }
+
+  function renderOptions() {
+    var v = state.answers[state.order[state.idx]];
+    opts.forEach(function (b) { b.setAttribute("aria-checked", String(Number(b.dataset.v) === v)); });
+  }
+
+  function choose(v) {
+    var id = state.order[state.idx];
+    state.answers[id] = v;
+    save();
+    renderOptions();
+    $("prog-bar").style.width = (answeredCount() / state.order.length * 100) + "%";
+    var left = state.order.length - answeredCount();
+    $("prog-left").textContent = left === 0 ? "All answered" : left + " left";
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(next, 320);
+  }
+
+  function next() {
+    clearTimeout(advanceTimer);
+    var total = state.order.length;
+    if (!state.answers[state.order[state.idx]]) return;
+    if (state.idx < total - 1) {
+      state.idx++;
+      save();
+      renderQuestion(true);
+    } else if (answeredCount() === total) {
+      state.done = true;
+      save();
+      showResult();
+    } else {
+      // Jump to the first unanswered statement.
+      state.idx = state.order.findIndex(function (id) { return !state.answers[id]; });
+      save();
+      renderQuestion(true);
+    }
+  }
+
+  function prev() {
+    clearTimeout(advanceTimer);
+    if (state.idx === 0) { showIntro(); return; }
+    state.idx--;
+    save();
+    renderQuestion(true);
+  }
+
+  opts.forEach(function (b) { b.addEventListener("click", function () { choose(Number(b.dataset.v)); }); });
+  $("next").addEventListener("click", next);
+  $("prev").addEventListener("click", prev);
+  document.addEventListener("keydown", function (e) {
+    if ($("quiz").hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    var map = { "1": 1, "2": 2, "3": 3, "4": 4 };
+    if (map[e.key]) { e.preventDefault(); choose(map[e.key]); }
+  });
+
+  /* Result */
+  function band(score) {
+    if (score >= 16) return { label: "Strong", text: "Strong dominance in this emotional style." };
+    if (score >= 11) return { label: "Moderate", text: "Moderate presence of this style." };
+    if (score >= 6)  return { label: "Low", text: "Low presence of this style." };
+    return { label: "Minimal", text: "Minimal expression of this style." };
+  }
+
+  function scores() {
+    var s = { E: 0, A: 0, S: 0, M: 0 };
+    ITEMS.forEach(function (i) { s[i.t] += state.answers[i.id] || 0; });
+    return s;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function joinNames(list) {
+    if (list.length === 1) return list[0];
+    return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+  }
+
+  function showResult() {
+    var s = scores();
+    var max = Math.max(s.E, s.A, s.S, s.M);
+    var dominant = TYPE_ORDER.filter(function (t) { return s[t] === max; });
+    var tie = dominant.length > 1;
+
+    $("result-title").textContent = tie ? "Your dominant emotional types" : "Your dominant emotional type";
+    var nameEl = $("type-name");
+    nameEl.textContent = joinNames(dominant.map(function (t) { return TYPES[t].short; }));
+    nameEl.style.color = tie ? "var(--ink)" : TYPES[dominant[0]].color;
+    $("tie-note").hidden = !tie;
+    if (tie) $("tie-note").textContent = "You scored the same (" + max + " out of 20) on more than one type, so you draw on these styles about equally.";
+
+    var profiles = $("profiles");
+    profiles.innerHTML = "";
+    dominant.forEach(function (t) {
+      var T = TYPES[t];
+      var box = el("article", "profile");
+      box.style.setProperty("--c", T.color);
+      box.appendChild(el("h2", null, T.name));
+      box.appendChild(el("p", null, T.desc));
+      box.appendChild(el("h3", null, "Strengths"));
+      var ul = el("ul");
+      T.strengths.forEach(function (x) { ul.appendChild(el("li", null, x)); });
+      box.appendChild(ul);
+      box.appendChild(el("h3", null, "Watch out for"));
+      var ul2 = el("ul");
+      T.watch.forEach(function (x) { ul2.appendChild(el("li", null, x)); });
+      box.appendChild(ul2);
+      box.appendChild(el("h3", null, "One step to grow"));
+      box.appendChild(el("p", "grow", T.grow));
+      profiles.appendChild(box);
+    });
+
+    var bars = $("bars");
+    bars.innerHTML = "";
+    var sorted = TYPE_ORDER.slice().sort(function (a, b) { return s[b] - s[a] || TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b); });
+    var fills = [];
+    sorted.forEach(function (t) {
+      var T = TYPES[t], b = band(s[t]);
+      var row = el("div", "bar-row");
+      row.style.setProperty("--c", T.color);
+      var top = el("div", "top");
+      top.appendChild(el("span", "name", T.name));
+      var sc = el("span", "score", String(s[t]));
+      sc.appendChild(el("small", null, " / 20"));
+      top.appendChild(sc);
+      row.appendChild(top);
+      var bar = el("div", "bar");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", T.name + ": " + s[t] + " out of 20, " + b.label);
+      var fill = el("span");
+      bar.appendChild(fill);
+      fills.push([fill, s[t] / 20 * 100]);
+      row.appendChild(bar);
+      var p = el("p", "band");
+      p.appendChild(el("b", null, b.label + ": "));
+      p.appendChild(document.createTextNode(b.text));
+      row.appendChild(p);
+      bars.appendChild(row);
+    });
+
+    var who = state.name ? " – " + state.name : "";
+    $("summary").value =
+      "Emotional Types Assessment" + who + "\n" +
+      "Dominant type: " + joinNames(dominant.map(function (t) { return TYPES[t].short; })) + "\n" +
+      TYPE_ORDER.map(function (t) { return TYPES[t].short + " " + s[t]; }).join(" | ");
+    $("copied").textContent = "";
+
+    show("result");
+    $("result-title").focus({ preventScroll: true });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { fills.forEach(function (f) { f[0].style.width = f[1] + "%"; }); });
+    });
+  }
+
+  $("copy").addEventListener("click", function () {
+    var ta = $("summary");
+    var done = function () { $("copied").textContent = "Copied"; };
+    var fallback = function () {
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      $("copied").textContent = ok ? "Copied" : "Text selected. Copy it manually.";
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(done, fallback);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  });
+
+  $("retake").addEventListener("click", function () {
+    state = fresh(state ? state.name : "");
+    save();
+    showQuiz(false);
+  });
+
+  /* Start */
+  state = load();
+  if (state && state.done && answeredCount() === ITEMS.length) showResult();
+  else showIntro();
+})();
+</script>
+</body>
+</html>
